@@ -191,6 +191,10 @@
   .pg-menu button{display:block; width:100%; text-align:left; padding:14px 4px; font-size:14px; background:none; border:none; border-top:1px solid var(--water-line); color:var(--foam); cursor:pointer;}
   .pg-menu button:disabled{color:var(--foam-dim); opacity:.45;}
   .pg-menu .danger{color:var(--danger);}
+  .prop-grip{flex:none; width:32px; align-self:stretch; display:flex; align-items:center; justify-content:center; margin:-11px -2px -11px -8px; color:var(--foam-dim); font-size:22px; line-height:1; touch-action:none; cursor:grab; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;}
+  .prop-row.lifting{position:relative; z-index:5; box-shadow:0 8px 18px rgba(0,0,0,0.3); border-color:var(--buoy-gold); transition:none;}
+  .prop-row.lifting .prop-grip{color:var(--buoy-gold);}
+  .prop-row.shifting{transition:transform .15s ease;}
   .prop-hint{font-size:13px; color:var(--foam-dim); line-height:1.7; margin:6px 2px 0;}
   .chart-wrap{background:var(--water-card); border:1px solid var(--water-line); border-radius:14px; padding:8px; margin:12px 0 16px; position:relative; overflow:hidden;}
   .zoom-reset{position:absolute; left:8px; top:8px; z-index:5; padding:6px 10px; font-size:12px; border-radius:8px; border:1px solid var(--buoy-gold); background:rgba(255,255,255,0.95); color:var(--buoy-gold); cursor:pointer;}
@@ -225,7 +229,6 @@
   .prop-info{flex:1; min-width:0;}
   .prop-name{font-weight:700; font-size:15px; color:var(--foam);}
   .prop-sub{font-size:13px; color:var(--foam-dim); margin-top:2px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .prop-pos{font-family:'Oswald'; font-size:13px; color:var(--buoy-gold); white-space:nowrap;}
   .loading{text-align:center; padding:40px; color:var(--foam-dim); font-size:13px;}
   /* メモ全文：日ごとのまとまり */
   /* メモ全文：日ごとの見出しを目立たせる */
@@ -445,15 +448,16 @@
       <ul><li>レース場の名前を押す</li><li>そのレース場のメモだけが並ぶ</li></ul>
       <img class="howto-img" src="howto/04_venue.png" alt="レース場の画面" loading="lazy"></div>
     <div class="howto-box"><b>C. 「ペラ表」</b>
-      <ul><li>メモとは関係なく、ペラの位置を図で比べる</li><li>自分のペラや他の人のペラを、何個でも置ける</li><li>縦は高い・低い、横は捻・広い</li><li>図の上で2本指を広げると拡大できます。（ピンチアウト）</li><li>拡大中は、2本指を動かすと図が動きます。</li></ul>
-      <img class="howto-img" src="howto/06_prop_table.png" alt="ペラ表の画面" loading="lazy"></div>
+      <ul><li>メモとは関係なく、ペラの位置を図で比べる</li><li>自分のペラや他の人のペラを、何個でも置ける</li><li>縦は高い・低い、横は捻・広い</li><li>図の上で2本指を広げると拡大できます。（ピンチアウト）</li><li>拡大中は、2本指を動かすと図が動きます。</li><li>図の上の札（ページ1・ページ2…）で、ページを切り替えられます。ページごとに、図と置いたペラが分かれます。</li><li>「＋ 追加」で、新しいページを作れます。右はしの「⋯」で、名前の変更・順番の入れ替え・コピー・削除ができます。</li><li>一覧の左はしの「≡」をつかんで上下に動かすと、置いたペラを並べ替えられます。</li></ul>
+      <img class="howto-img" src="howto/06_prop_table.png" alt="ペラ表の画面" loading="lazy">
+      <img class="howto-img" src="howto/08_prop_sort.png" alt="一覧のペラを並べ替えているところ" loading="lazy"></div>
   </div>
 
   <div class="howto-sec">
     <h3>3. ペラ情報（メモごとのペラ）</h3>
     <ol><li>メモのカードの右にある「ペラ(0)」を押します。</li></ol>
     <img class="howto-img" src="howto/05a_card.png" alt="ペラのボタンがあるメモのカード" loading="lazy">
-    <ol start="2"><li>図をタップして、その節で使ったペラを置きます。</li><li>見出しとメモを入れて、「保存する」を押します。</li><li>置いた丸は、長押ししてから動かせます。一覧の色の丸を押すと、色を変えられます。</li></ol>
+    <ol start="2"><li>図をタップして、その節で使ったペラを置きます。</li><li>見出しとメモを入れて、「保存する」を押します。</li><li>置いた丸は、長押ししてから動かせます。一覧の色の丸を押すと、色を変えられます。</li><li>ペラ表と同じように、図の上の札で、ページを分けて使えます。一覧の「≡」で、並べ替えもできます。</li></ol>
     <img class="howto-img" src="howto/05_prop_memo.png" alt="メモごとのペラ情報の画面" loading="lazy">
   </div>
 
@@ -950,11 +954,6 @@ let propScope = null;    // null=ペラ表タブ / メモのid=そのメモ（�
 let propReturn = null;   // メモのペラ情報から戻る先 {tab, venue, memoId}
 
 function clampUnit(v){ return Math.max(-1, Math.min(1, Math.round(v*100)/100)); }
-function propQuadrant(x, y){
-  const h = Math.abs(x) < 0.08 ? '' : (x < 0 ? '捻' : '広');
-  const v = Math.abs(y) < 0.08 ? '' : (y < 0 ? '低' : '高');
-  return [v, h].filter(Boolean).join('・') || '中央';
-}
 /* ---- ペラのページ: ペラ表・メモごとに、図と置いたペラを「ページ」で分けて管理する ---- */
 let propPages = [];            // {id, scope:'main'(ペラ表)かメモのid, name, order, createdAt}
 let propsLoaded = false;       // 保存場所から読み終わるまでは、ページを自動で作らない
@@ -984,7 +983,12 @@ function propVisible(){
   const cur = currentPageId(propScopeKey(propScope));
   return propPoints.filter(p => (p.memoId || null) === propScope && pageIdOfPoint(p) === cur);
 }
-function propSorted(){ return propVisible().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); }
+/* 並び順: 手で入れ替えた点は order の数字の順。入れ替えていない点は、置いた順（古い順）。新しく置いた点は最後 */
+function propSorted(){
+  const base = propVisible().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  const eff = new Map(base.map((p,i)=>[p, typeof p.order === 'number' ? p.order : i]));
+  return base.sort((a,b)=>eff.get(a)-eff.get(b));
+}
 async function savePropPage(g){
   try{ await window.storage.set('proppage:'+g.id, JSON.stringify(g), false); return true; }
   catch(e){ alert('ページの保存に失敗しました。\n理由: ' + (e && e.message ? e.message : '不明なエラー')); return false; }
@@ -1508,12 +1512,12 @@ function renderPropList(){
   el.innerHTML = `<div class="prop-list-title">置いたペラ（${propVisible().length}）${pg ? '・' + escapeHtml(pg.name) : ''}</div>` +
     propSorted().map(p=>`
       <div class="prop-row${p.id===propSel?' sel':''}" data-id="${escapeHtml(p.id)}">
+        <span class="prop-grip" aria-label="つかんで動かすと並べ替えできます">≡</span>
         <button type="button" class="prop-dot" data-colorfor="${escapeHtml(p.id)}" aria-label="色を変える" style="background:${escapeHtml(safeColor(p.color, PROP_COLORS[0]))}"></button>
         <div class="prop-info">
           <div class="prop-name">${escapeHtml(p.name)}</div>
           ${p.note ? `<div class="prop-sub">${escapeHtml(p.note)}</div>` : ''}
         </div>
-        <span class="prop-pos">${propQuadrant(p.x,p.y)}</span>
       </div>` + (p.id===propColorFor ? `<div class="prop-palette"><div class="prop-palette-title">色を選んでください</div><div class="prop-palette-grid">${
         PROP_PALETTE.map(c=>`<button type="button" class="prop-swatch" data-pick="${c[1]}" data-pid="${escapeHtml(p.id)}"><span style="background:${c[1]}"></span>${c[0]}</button>`).join('')
       }</div></div>` : '')).join('');
@@ -1531,6 +1535,8 @@ function renderPropList(){
     if(!(await savePropPoint(p))) return;
     renderProp();
   });
+  propBindReorder(el);
+  bind(el, '.prop-grip', 'click', ev=>ev.stopPropagation());
   bind(el, '.prop-row', 'click', ev=>{
     const id = ev.currentTarget.dataset.id;
     const p = propPoints.find(x=>x.id===id); if(!p) return;
@@ -1538,6 +1544,73 @@ function renderPropList(){
     document.getElementById('p_name').value = p.name || '';
     document.getElementById('p_note').value = p.note || '';
     renderProp();
+  });
+}
+
+/* 置いたペラの並べ替え: 左はしの「≡」をつかんで、上下に動かす。画面の上下はしに近づくと、自動でスクロールする */
+async function propReorder(ids, from, to){
+  const arr = ids.slice(); arr.splice(to, 0, arr.splice(from, 1)[0]);
+  const changed = [];
+  arr.forEach((id,k)=>{ const p = propPoints.find(x=>x.id===id); if(p && p.order !== k){ p.order = k; changed.push(p); } });
+  for(const p of changed) if(!(await savePropPoint(p))) break;
+}
+function propBindReorder(listEl){
+  listEl.querySelectorAll('.prop-grip').forEach(grip=>{
+    const row = grip.closest('.prop-row');
+    let st = null;
+    const update = ()=>{
+      const dy = (st.y - st.y0) + (window.scrollY - st.s0);
+      row.style.transform = `translateY(${dy}px) scale(1.02)`;
+      const me = st.pos[st.i], c = me.top + me.h/2 + dy;
+      let j = 0; st.pos.forEach((q,k)=>{ if(k !== st.i && q.top + q.h/2 < c) j++; });   // 自分より上にいる他の行の数 = 新しい位置
+      const shift = me.h + 8;
+      st.rows.forEach((r,k)=>{
+        if(k === st.i) return;
+        let t = 0;
+        if(j > st.i && k > st.i && k <= j) t = -shift;
+        if(j < st.i && k >= j && k < st.i) t = shift;
+        r.style.transform = t ? `translateY(${t}px)` : '';
+      });
+      st.j = j;
+    };
+    const tick = ()=>{
+      if(!st) return;
+      if(st.y < 80) window.scrollBy(0, -14);
+      else if(st.y > window.innerHeight - 100) window.scrollBy(0, 14);
+      update();
+      st.raf = requestAnimationFrame(tick);
+    };
+    const begin = y=>{
+      const rows = [...listEl.querySelectorAll('.prop-row')], i = rows.indexOf(row);
+      if(i < 0) return;
+      listEl.querySelectorAll('.prop-palette').forEach(n=>n.style.display = 'none');
+      st = { rows, i, j:i, y, y0:y, s0:window.scrollY, pos: rows.map(r=>({top:r.offsetTop, h:r.offsetHeight})), raf:0 };
+      row.classList.add('lifting');
+      rows.forEach(r=>{ if(r !== row) r.classList.add('shifting'); });
+      tick();
+    };
+    const end = async cancelled=>{
+      if(!st) return;
+      cancelAnimationFrame(st.raf);
+      const s = st; st = null;
+      s.rows.forEach(r=>{ r.style.transform = ''; r.classList.remove('lifting','shifting'); });
+      propLastTouch = Date.now();
+      if(!cancelled && s.j !== s.i) await propReorder(s.rows.map(r=>r.dataset.id), s.i, s.j);
+      renderPropList();
+    };
+    // スマホ（指）
+    grip.addEventListener('touchstart', ev=>{ ev.preventDefault(); ev.stopPropagation(); begin(ev.touches[0].clientY); }, {passive:false});
+    grip.addEventListener('touchmove', ev=>{ if(!st) return; ev.preventDefault(); st.y = ev.touches[0].clientY; update(); }, {passive:false});
+    grip.addEventListener('touchend', ev=>{ ev.preventDefault(); end(false); });
+    grip.addEventListener('touchcancel', ()=>end(true));
+    // パソコン（マウス）
+    grip.addEventListener('pointerdown', ev=>{
+      if(ev.pointerType !== 'mouse') return;
+      ev.preventDefault(); ev.stopPropagation(); grip.setPointerCapture(ev.pointerId); begin(ev.clientY);
+    });
+    grip.addEventListener('pointermove', ev=>{ if(ev.pointerType === 'mouse' && st){ st.y = ev.clientY; update(); } });
+    grip.addEventListener('pointerup', ev=>{ if(ev.pointerType === 'mouse') end(false); });
+    grip.addEventListener('pointercancel', ev=>{ if(ev.pointerType === 'mouse') end(true); });
   });
 }
 
@@ -1557,7 +1630,7 @@ document.getElementById('propSaveBtn').addEventListener('click', async ()=>{
       id: genId('p'), name: name || ('ペラ' + (propVisible().length+1)), note,
       x: propDraft.x, y: propDraft.y,
       color: PROP_COLORS[propVisible().length % PROP_COLORS.length],
-      createdAt: Date.now()
+      createdAt: Date.now(), order: Date.now()   // order が大きいほど後ろ＝一覧の最後に出る
     };
     if(propScope) p.memoId = propScope;
     p.pageId = currentPageId(propScopeKey(propScope));   // 開いているページに置く
@@ -1748,6 +1821,7 @@ document.getElementById('backupInput').addEventListener('change', async (ev)=>{
       };
       if(safeId(raw.memoId)) p.memoId = safeId(raw.memoId);
       if(safeId(raw.pageId)) p.pageId = safeId(raw.pageId);
+      if(typeof raw.order === 'number' && isFinite(raw.order)) p.order = raw.order;
       await window.storage.set('prop:'+p.id, JSON.stringify(p), false);
       propPoints.push(p); propIds.add(p.id); propAdded++;
     }
