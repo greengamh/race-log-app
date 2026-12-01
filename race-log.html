@@ -172,6 +172,25 @@
   /* 編集画面を開いている間は、マップを縮めて全体が見えるようにする */
   body.prop-sheet-open #propSvg{width:auto; height:var(--prop-chart-h, auto); max-width:100%; margin:0 auto;}
   .prop-float{position:fixed; top:10px; right:14px; z-index:50; margin:0; background:rgba(255,255,255,0.97); box-shadow:0 2px 10px var(--shadow);}
+  /* ペラのページ（札を横に並べる。増えたら横にスクロール） */
+  .prop-pagebar{display:flex; align-items:center; gap:6px; margin:12px 0 4px;}
+  .pg-scroll{display:flex; gap:6px; overflow-x:auto; flex:1; min-width:0; position:relative; padding:2px 0; -webkit-overflow-scrolling:touch; scrollbar-width:none;}
+  .pg-scroll::-webkit-scrollbar{display:none;}
+  .pg-tab{flex:none; padding:7px 14px; font-size:13px; border:1px solid var(--water-line); border-radius:18px; background:var(--water-card); color:var(--foam); cursor:pointer; white-space:nowrap; max-width:60vw; overflow:hidden; text-overflow:ellipsis;}
+  .pg-tab.on{background:#1B5FD1; border-color:#1B5FD1; color:#fff; font-weight:700;}
+  .pg-add{border-style:dashed; color:var(--buoy-gold); border-color:var(--buoy-gold-dim);}
+  .pg-more{flex:none; width:36px; height:34px; font-size:20px; line-height:1; background:transparent; border:none; color:var(--foam-dim); cursor:pointer;}
+  .pg-dim{display:none; position:fixed; inset:0; z-index:65; background:rgba(0,0,0,0.28);}
+  .pg-sheet{display:none; position:fixed; left:0; right:0; bottom:0; z-index:70; background:var(--water-card); border-radius:16px 16px 0 0; padding:14px 16px 20px; box-shadow:0 -6px 20px var(--shadow); max-height:85vh; overflow-y:auto;}
+  .pg-dim.open, .pg-sheet.open{display:block;}
+  .pg-sheet-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;}
+  .pg-sheet-head h2{font-family:'Oswald'; font-size:16px; margin:0; color:var(--buoy-gold);}
+  .pg-x{background:transparent; border:none; color:var(--foam-dim); font-size:22px; line-height:1; padding:4px 8px; cursor:pointer;}
+  .pg-actions{display:flex; gap:8px; margin:2px 0 8px;}
+  .pg-actions button{padding:10px 16px; font-size:13px; border-radius:8px; flex:none;}
+  .pg-menu button{display:block; width:100%; text-align:left; padding:14px 4px; font-size:14px; background:none; border:none; border-top:1px solid var(--water-line); color:var(--foam); cursor:pointer;}
+  .pg-menu button:disabled{color:var(--foam-dim); opacity:.45;}
+  .pg-menu .danger{color:var(--danger);}
   .prop-hint{font-size:13px; color:var(--foam-dim); line-height:1.7; margin:6px 2px 0;}
   .chart-wrap{background:var(--water-card); border:1px solid var(--water-line); border-radius:14px; padding:8px; margin:12px 0 16px; position:relative; overflow:hidden;}
   .zoom-reset{position:absolute; left:8px; top:8px; z-index:5; padding:6px 10px; font-size:12px; border-radius:8px; border:1px solid var(--buoy-gold); background:rgba(255,255,255,0.95); color:var(--buoy-gold); cursor:pointer;}
@@ -355,6 +374,7 @@
     <div class="vtitle" id="propMemoTitle" style="margin-bottom:6px;"></div>
   </div>
   <div class="prop-hint">図の好きな位置をタップして、ペラを置きます。置いた点は長押ししてから動かせます。</div>
+  <div class="prop-pagebar" id="propPageBar"></div>
   <div id="propSelTitle" style="display:none; margin:10px 0 0; padding:8px 12px; font-size:15px; font-weight:700; color:var(--buoy-gold); background:rgba(217,164,65,0.16); border:1px solid var(--buoy-gold-dim); border-radius:10px;"></div>
   <div class="chart-wrap" id="propChartWrap"></div>
 
@@ -457,6 +477,23 @@
 </div>
 
 </main>
+
+<!-- ペラのページの設定（名前・順番・コピー・削除） -->
+<div class="pg-dim" id="pgDim"></div>
+<div class="pg-sheet" id="pgSheet">
+  <div class="pg-sheet-head"><h2 id="pgSheetTitle">ページの設定</h2><button class="pg-x" id="pgSheetX" type="button" aria-label="閉じる">✕</button></div>
+  <div class="field"><label>ページの名前</label><input type="text" id="pgName" maxlength="30"></div>
+  <div class="pg-actions">
+    <button class="btn-save" id="pgRenameBtn" type="button">名前を保存</button>
+    <button class="btn-cancel" id="pgCloseBtn" type="button">閉じる</button>
+  </div>
+  <div class="pg-menu">
+    <button id="pgLeftBtn" type="button">← このページを左へ</button>
+    <button id="pgRightBtn" type="button">このページを右へ →</button>
+    <button id="pgCopyBtn" type="button">このページをコピーして、新しいページにする</button>
+    <button id="pgDelBtn" type="button" class="danger">このページを削除（置いたペラも消えます）</button>
+  </div>
+</div>
 
 <datalist id="venueDatalist"></datalist>
 
@@ -884,6 +921,8 @@ async function deleteSetup(id){
     await window.storage.delete('setup:'+id,false);
     for(const p of propPoints.filter(x=>x.memoId===id)) await window.storage.delete('prop:'+p.id,false);
     propPoints = propPoints.filter(x=>x.memoId!==id);
+    for(const g of pagesOf(id)) await window.storage.delete('proppage:'+g.id,false);   // このメモのペラのページも消す
+    propPages = propPages.filter(g=>g.scope!==id);
     setupEntries=setupEntries.filter(x=>x.id!==id);
     rebuildFilters(); renderSetup(); renderVenueTab();
   }catch(e){ alert('削除に失敗しました。'); }
@@ -916,8 +955,40 @@ function propQuadrant(x, y){
   const v = Math.abs(y) < 0.08 ? '' : (y < 0 ? '低' : '高');
   return [v, h].filter(Boolean).join('・') || '中央';
 }
-function propVisible(){ return propPoints.filter(p => (p.memoId || null) === propScope); }
+/* ---- ペラのページ: ペラ表・メモごとに、図と置いたペラを「ページ」で分けて管理する ---- */
+let propPages = [];            // {id, scope:'main'(ペラ表)かメモのid, name, order, createdAt}
+let propsLoaded = false;       // 保存場所から読み終わるまでは、ページを自動で作らない
+const propPageSel = {};        // 範囲 → いま開いているページのid（アプリを開いている間だけ覚える）
+function propScopeKey(s){ return s || 'main'; }
+function pagesOf(scopeKey){
+  return propPages.filter(g=>g.scope===scopeKey).sort((a,b)=>((a.order||0)-(b.order||0)) || ((a.createdAt||0)-(b.createdAt||0)));
+}
+function ensurePages(scopeKey){            // ページが1つもない範囲には「ページ1」を作る（今までの点はここに入る）
+  const list = pagesOf(scopeKey);
+  if(list.length) return list;
+  const g = { id: propsLoaded ? genId('pg') : 'pg_pending', scope: scopeKey, name:'ページ1', order:0, createdAt:Date.now() };
+  if(!propsLoaded) return [g];
+  propPages.push(g); savePropPage(g);
+  return [g];
+}
+function currentPageId(scopeKey){
+  const list = ensurePages(scopeKey);
+  return list.some(g=>g.id===propPageSel[scopeKey]) ? propPageSel[scopeKey] : list[0].id;
+}
+function pageIdOfPoint(p){                 // ページの指定がない点は、その範囲の最初のページに入れる
+  const list = pagesOf(propScopeKey(p.memoId || null));
+  if(list.some(g=>g.id===p.pageId)) return p.pageId;
+  return list.length ? list[0].id : null;
+}
+function propVisible(){
+  const cur = currentPageId(propScopeKey(propScope));
+  return propPoints.filter(p => (p.memoId || null) === propScope && pageIdOfPoint(p) === cur);
+}
 function propSorted(){ return propVisible().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)); }
+async function savePropPage(g){
+  try{ await window.storage.set('proppage:'+g.id, JSON.stringify(g), false); return true; }
+  catch(e){ alert('ページの保存に失敗しました。\n理由: ' + (e && e.message ? e.message : '不明なエラー')); return false; }
+}
 
 async function loadProps(){
   try{
@@ -928,7 +999,14 @@ async function loadProps(){
       try{ const it = await window.storage.get(k,false); if(it&&it.value) loaded.push(JSON.parse(it.value)); }catch(e){}
     }
     propPoints = loaded;
-  }catch(e){ propPoints = []; }
+    const resG = await window.storage.list('proppage:', false);
+    const loadedG = [];
+    for(const k of ((resG && resG.keys) ? resG.keys : [])){
+      try{ const it = await window.storage.get(k,false); if(it&&it.value) loadedG.push(JSON.parse(it.value)); }catch(e){}
+    }
+    propPages = loadedG;
+  }catch(e){ propPoints = []; propPages = []; }
+  propsLoaded = true;
   renderProp();
   renderSetup(); renderVenueTab();
 }
@@ -938,10 +1016,113 @@ function renderProp(){
   document.getElementById('propMemoHead').style.display = propScope ? '' : 'none';
   if(memo) document.getElementById('propMemoTitle').textContent =
     (memo.venue || '(レース場未設定)') + '　' + (memo.period || memo.date || '');
+  renderPropPages();
   renderPropChart();
   renderPropForm();
   renderPropList();
 }
+
+/* ページの札（上の並び）と、ページの操作 */
+function renderPropPages(){
+  const bar = document.getElementById('propPageBar');
+  const key = propScopeKey(propScope);
+  const list = ensurePages(key), cur = currentPageId(key);
+  bar.innerHTML = `<div class="pg-scroll">` +
+    list.map(g=>`<button type="button" class="pg-tab${g.id===cur?' on':''}" data-pg="${escapeHtml(g.id)}">${escapeHtml(g.name)}</button>`).join('') +
+    `<button type="button" class="pg-tab pg-add" id="pgAddBtn">＋ 追加</button></div>` +
+    `<button type="button" class="pg-more" id="pgMoreBtn" aria-label="ページのメニュー">⋯</button>`;
+  bind(bar, '.pg-tab[data-pg]', 'click', ev=>selectPropPage(ev.currentTarget.dataset.pg));
+  document.getElementById('pgAddBtn').addEventListener('click', addPropPage);
+  document.getElementById('pgMoreBtn').addEventListener('click', openPropPageSheet);
+  const sc = bar.querySelector('.pg-scroll'), on = bar.querySelector('.pg-tab.on');
+  if(sc && on) sc.scrollLeft = Math.max(0, on.offsetLeft - 24);   // 選んだ札が見える所まで横に動かす
+}
+function resetPropEditing(){
+  propSel = null; propDraft = null; propColorFor = null;
+  document.getElementById('p_name').value = ''; document.getElementById('p_note').value = '';
+}
+function selectPropPage(id){
+  propPageSel[propScopeKey(propScope)] = id;
+  resetPropEditing(); closePropPageSheet(); renderProp();
+}
+async function addPropPage(){
+  const key = propScopeKey(propScope), list = ensurePages(key);
+  let n = list.length + 1;
+  while(list.some(g=>g.name === 'ページ'+n)) n++;
+  const g = { id: genId('pg'), scope: key, name: 'ページ'+n, order: list.length, createdAt: Date.now() };
+  propPages.push(g);
+  if(!(await savePropPage(g))){ propPages = propPages.filter(x=>x!==g); return; }
+  selectPropPage(g.id);
+}
+function currentPropPage(){
+  const key = propScopeKey(propScope), cur = currentPageId(key);
+  return ensurePages(key).find(g=>g.id===cur);
+}
+function openPropPageSheet(){
+  const g = currentPropPage(); if(!g) return;
+  const list = ensurePages(propScopeKey(propScope)), i = list.findIndex(x=>x.id===g.id);
+  document.getElementById('pgSheetTitle').textContent = 'ページ「' + g.name + '」';
+  document.getElementById('pgName').value = g.name;
+  document.getElementById('pgLeftBtn').disabled = i <= 0;
+  document.getElementById('pgRightBtn').disabled = i >= list.length - 1;
+  document.getElementById('pgDim').classList.add('open');
+  document.getElementById('pgSheet').classList.add('open');
+}
+function closePropPageSheet(){
+  document.getElementById('pgDim').classList.remove('open');
+  document.getElementById('pgSheet').classList.remove('open');
+}
+document.getElementById('pgDim').addEventListener('click', closePropPageSheet);
+document.getElementById('pgSheetX').addEventListener('click', closePropPageSheet);
+document.getElementById('pgCloseBtn').addEventListener('click', closePropPageSheet);
+document.getElementById('pgRenameBtn').addEventListener('click', async ()=>{
+  const g = currentPropPage(); if(!g) return;
+  const name = document.getElementById('pgName').value.trim();
+  if(!name){ alert('ページの名前を入れてください。'); return; }
+  g.name = name;
+  if(!(await savePropPage(g))) return;
+  closePropPageSheet(); renderProp();
+});
+async function movePropPage(dir){
+  const key = propScopeKey(propScope), list = ensurePages(key), g = currentPropPage(); if(!g) return;
+  const i = list.findIndex(x=>x.id===g.id), j = i + dir;
+  if(j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  for(let k=0; k<list.length; k++){
+    if(list[k].order !== k){ list[k].order = k; if(!(await savePropPage(list[k]))) return; }
+  }
+  closePropPageSheet(); renderProp();
+}
+document.getElementById('pgLeftBtn').addEventListener('click', ()=>movePropPage(-1));
+document.getElementById('pgRightBtn').addEventListener('click', ()=>movePropPage(1));
+document.getElementById('pgCopyBtn').addEventListener('click', async ()=>{
+  const key = propScopeKey(propScope), list = ensurePages(key), g = currentPropPage(); if(!g) return;
+  const copy = { id: genId('pg'), scope: key, name: g.name + 'のコピー', order: list.length, createdAt: Date.now() };
+  const src = propSorted();
+  const clones = src.map((p,i)=>({ ...p, id: genId('p') + '_' + i, pageId: copy.id }));
+  try{
+    await window.storage.set('proppage:'+copy.id, JSON.stringify(copy), false);
+    for(const c of clones) await window.storage.set('prop:'+c.id, JSON.stringify(c), false);
+  }catch(e){ alert('コピーに失敗しました。\n理由: ' + (e && e.message ? e.message : '不明なエラー')); return; }
+  propPages.push(copy); propPoints.push(...clones);
+  selectPropPage(copy.id);
+});
+document.getElementById('pgDelBtn').addEventListener('click', async ()=>{
+  const key = propScopeKey(propScope), list = ensurePages(key), g = currentPropPage(); if(!g) return;
+  if(list.length <= 1){ alert('最後の1ページは削除できません。\n（ペラを消したいときは、点を選んで「削除」を押してください）'); return; }
+  const mine = propSorted();
+  if(!confirm('ページ「' + g.name + '」を削除しますか？' + (mine.length ? `\n置いたペラ${mine.length}点も一緒に消えます。元に戻せません。` : ''))) return;
+  try{
+    for(const p of mine) await window.storage.delete('prop:'+p.id, false);
+    await window.storage.delete('proppage:'+g.id, false);
+  }catch(e){ alert('削除に失敗しました。'); return; }
+  const ids = new Set(mine.map(p=>p.id));
+  propPoints = propPoints.filter(p=>!ids.has(p.id));
+  const i = list.findIndex(x=>x.id===g.id);
+  propPages = propPages.filter(x=>x.id!==g.id);
+  const next = list[i+1] || list[i-1];
+  selectPropPage(next.id);
+});
 
 function renderPropChart(){
   const L = 20, R = 180;
@@ -1316,14 +1497,15 @@ document.addEventListener('click', ev=>{
   if(!document.getElementById('viewProp').classList.contains('active')) return;
   const t = ev.target;
   if(!t.isConnected) return;   // 図の再描画で押した部品が消えた場合は、閉じない（新しい○を置いた直後に閉じてしまうため）
-  if(!t.closest || t.closest('#propFormPanel, #propChartWrap, .prop-row, .prop-palette, header, .prop-float')) return;
+  if(!t.closest || t.closest('#propFormPanel, #propChartWrap, .prop-row, .prop-palette, header, .prop-float, #propPageBar, #pgSheet, #pgDim')) return;
   closePropSheet();
 });
 
 function renderPropList(){
   const el = document.getElementById('propListArea');
   if(!propVisible().length){ el.innerHTML = ''; return; }
-  el.innerHTML = `<div class="prop-list-title">置いたペラ（${propVisible().length}）</div>` +
+  const pg = currentPropPage();
+  el.innerHTML = `<div class="prop-list-title">置いたペラ（${propVisible().length}）${pg ? '・' + escapeHtml(pg.name) : ''}</div>` +
     propSorted().map(p=>`
       <div class="prop-row${p.id===propSel?' sel':''}" data-id="${escapeHtml(p.id)}">
         <button type="button" class="prop-dot" data-colorfor="${escapeHtml(p.id)}" aria-label="色を変える" style="background:${escapeHtml(safeColor(p.color, PROP_COLORS[0]))}"></button>
@@ -1378,6 +1560,7 @@ document.getElementById('propSaveBtn').addEventListener('click', async ()=>{
       createdAt: Date.now()
     };
     if(propScope) p.memoId = propScope;
+    p.pageId = currentPageId(propScopeKey(propScope));   // 開いているページに置く
   }else return;
   if(!(await savePropPoint(p))) return;
   if(!propPoints.includes(p)) propPoints.push(p);
@@ -1477,7 +1660,8 @@ document.getElementById('exportBtn').addEventListener('click', ()=>{
       version: 2,
       exportedAt: new Date().toISOString(),
       entries: setupEntries,
-      props: propPoints
+      props: propPoints,
+      propPages: propPages
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type:'application/json' });
     const url = URL.createObjectURL(blob);
@@ -1539,6 +1723,17 @@ document.getElementById('backupInput').addEventListener('change', async (ev)=>{
     }
 
     setupEntries.sort((a,b)=> (b.date||'').localeCompare(a.date||'') || (b.createdAt-a.createdAt));
+    // ペラのページ（ない古いバックアップなら、点は各範囲の最初のページに入る）
+    const incomingPages = (!Array.isArray(payload) && Array.isArray(payload.propPages)) ? payload.propPages : [];
+    const pageIds = new Set(propPages.map(g=>g.id));
+    for(const raw of incomingPages){
+      const gid = safeId(raw && raw.id);
+      const scope = raw && raw.scope === 'main' ? 'main' : safeId(raw && raw.scope);
+      if(!gid || !scope || pageIds.has(gid)) continue;
+      const g = { id: gid, scope, name: String(raw.name || 'ページ').slice(0,30), order: Number(raw.order) || 0, createdAt: Number(raw.createdAt) || Date.now() };
+      await window.storage.set('proppage:'+g.id, JSON.stringify(g), false);
+      propPages.push(g); pageIds.add(gid);
+    }
     // ペラ表の点
     const propIds = new Set(propPoints.map(p=>p.id));
     let propAdded = 0;
@@ -1552,6 +1747,7 @@ document.getElementById('backupInput').addEventListener('change', async (ev)=>{
         createdAt: Number(raw.createdAt) || Date.now()
       };
       if(safeId(raw.memoId)) p.memoId = safeId(raw.memoId);
+      if(safeId(raw.pageId)) p.pageId = safeId(raw.pageId);
       await window.storage.set('prop:'+p.id, JSON.stringify(p), false);
       propPoints.push(p); propIds.add(p.id); propAdded++;
     }
