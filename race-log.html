@@ -509,7 +509,7 @@
 
 <!-- 本文の色ボタン（本文を書いているときだけ、画面の下に出る） -->
 <div class="colorbar" id="colorBar">
-  <div class="cb-hint" id="cbHint">色を付ける文字を、指で選んでから押してください</div>
+  <div class="cb-hint" id="cbHint">色を付ける文字を、メモ本文で選択してから押してください</div>
   <button type="button" class="cb-r" data-c="赤" tabindex="-1">赤</button>
   <button type="button" class="cb-b" data-c="青" tabindex="-1">青</button>
   <button type="button" class="cb-y" data-c="黄" tabindex="-1">黄</button>
@@ -997,7 +997,7 @@ document.getElementById('s_body').addEventListener('paste', ()=>{ setTimeout(app
   ta.addEventListener('compositionstart', ()=>{ composing = true; });
   ta.addEventListener('compositionend', ()=>{ composing = false; });
   ta.addEventListener('blur', ()=>{ composing = false; });
-  const HINT_NOSEL = '色を付ける文字を、指で選んでから押してください';
+  const HINT_NOSEL = '色を付ける文字を、メモ本文で選択してから押してください';
   const HINT_COMPOSING = '入力の途中は、色を付けられません。';
 
   function place(){
