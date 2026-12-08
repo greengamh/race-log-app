@@ -238,6 +238,13 @@
     font-size:15px; line-height:1.95; color:var(--foam);
     white-space:pre-wrap; word-break:break-word;
   }
+  .tc-r{color:#C8372C; font-weight:700;} .tc-b{color:#1F5FBF; font-weight:700;} .tc-g{color:#1E8A4C; font-weight:700;}
+  .tc-y{background:#FFE37A; font-weight:700; padding:0 2px; border-radius:3px;}
+  .colorbar{display:none; position:fixed; left:0; right:0; bottom:0; z-index:60; background:#fff; border-top:1px solid var(--water-line); padding:8px 10px; gap:6px; box-shadow:0 -2px 8px rgba(0,0,0,.1);}
+  .colorbar.show{display:flex;}
+  .colorbar button{flex:1; padding:11px 0; border-radius:8px; border:1px solid var(--water-line); background:#fff; font-size:15px; font-weight:700; font-family:inherit; color:var(--foam-dim);}
+  .colorbar .cb-r{color:#C8372C;} .colorbar .cb-b{color:#1F5FBF;} .colorbar .cb-g{color:#1E8A4C;} .colorbar .cb-y{background:#FFE37A; color:var(--foam);}
+  .colorbar .cb-hint{position:absolute; left:0; right:0; top:-26px; text-align:center; font-size:12px; color:#fff; background:rgba(30,45,49,.85); padding:4px 0; display:none;}
   .day-text{font-size:15px; line-height:1.95; white-space:pre-wrap; word-break:break-word; color:var(--foam);}
   mark{background:rgba(227,173,69,0.4); color:inherit; border-radius:2px;}
 
@@ -440,7 +447,16 @@
   </div>
 
   <div class="howto-sec">
-    <h3>2. 3つのタブの使い方</h3>
+    <h3>2. 本文に色を付ける</h3>
+    <p>大事な文字を、色ペンのように、色分けできます。</p>
+    <ol><li>メモの本文を書く欄を、タップします。画面の下に、色ボタンが出ます。</li><li>色を付けたい文字を、長押しして、青い丸で範囲を合わせます。</li><li>赤・青・黄・緑の、好きな色のボタンを押します。</li><li>色を消すときは、その文字の中をタップして、「消す」を押します。</li></ol>
+    <img class="howto-img" src="howto/09_color.png" alt="本文を書く画面の下に出る色ボタン" loading="lazy">
+    <b>知っておくこと</b>
+    <ul><li>書いている最中は、文字の前後に「＜赤＞」のような目印が見えます。保存したメモを見る画面では、色だけが付きます。</li><li>目印を、自分で書いてもかまいません。</li><li>AIに文字起こしを頼むときは、「赤いペンの文字は ＜赤＞〜＜/赤＞ で囲んで」と頼むと、色が付いた状態で貼れます。</li></ul>
+  </div>
+
+  <div class="howto-sec">
+    <h3>3. 3つのタブの使い方</h3>
     <div class="howto-box"><b>A. 「メモ検索」</b>
       <ul><li>「キーワード検索」<br><span class="sub">ペラ・整備内容・レース場名などで絞り込む</span></li><li>「全期間」<br><span class="sub">検索期間を絞る</span></li><li>並んでいるレース場名を押す<br><span class="sub">保存したレース場のメモが表示される</span></li><li>レース場名の隣の「ペラ(　)」<br><span class="sub">その節に使用したペラの情報をメモしておく場所</span></li></ul>
       <img class="howto-img" src="howto/03_search.png" alt="メモ検索の画面" loading="lazy"></div>
@@ -454,7 +470,7 @@
   </div>
 
   <div class="howto-sec">
-    <h3>3. ペラ情報（メモごとのペラ）</h3>
+    <h3>4. ペラ情報（メモごとのペラ）</h3>
     <ol><li>メモのカードの右にある「ペラ(0)」を押します。</li></ol>
     <img class="howto-img" src="howto/05a_card.png" alt="ペラのボタンがあるメモのカード" loading="lazy">
     <ol start="2"><li>図をタップして、その節で使ったペラを置きます。</li><li>見出しとメモを入れて、「保存する」を押します。</li><li>置いた丸は、長押ししてから動かせます。一覧の色の丸を押すと、色を変えられます。</li><li>ペラ表と同じように、図の上の札で、ページを分けて使えます。一覧の「≡」で、並べ替えもできます。</li></ol>
@@ -462,14 +478,14 @@
   </div>
 
   <div class="howto-sec">
-    <h3>4. バックアップ（とても大切）</h3>
+    <h3>5. バックアップ（とても大切）</h3>
     <p>メモは、この端末の中だけに入っています。ブラウザのデータを消したり、機種変更をしたりすると、消えることがあります。</p>
     <ol><li>画面の右上の歯車（⚙）を押し、「バックアップ」を押して、「バックアップを書き出す」を押します。</li><li>できたファイルを、「ファイル」アプリやiCloudに保存します。</li><li>戻すときは「バックアップを読み込む」を押します。</li></ol>
     <img class="howto-img" src="howto/07_backup.png" alt="バックアップのボタン" loading="lazy">
   </div>
 
   <div class="howto-sec">
-    <h3>5. ホーム画面に追加する</h3>
+    <h3>6. ホーム画面に追加する</h3>
     <p>ホーム画面に追加すると、アプリのように、ワンタッチで開けます。こちらの使い方をおすすめします。</p>
     <div class="howto-box"><b>iPhone の場合</b>
       <ol><li>Safari で、このアプリを開きます。</li><li>画面の下の共有ボタン（四角から矢印が出たマーク）を押します。</li><li>「ホーム画面に追加」を選びます。</li><li>右上の「追加」を押します。</li></ol></div>
@@ -480,7 +496,7 @@
   </div>
 
   <div class="howto-sec">
-    <h3>6. アプリを最新にする方法</h3>
+    <h3>7. アプリを最新にする方法</h3>
     <p>アプリは、定期的にアップデートが入ります。アップデートのあとは、アプリを一度「完全に閉じて」から開き直すと、最新になります。</p>
     <div class="howto-box"><b>iPhone の場合</b>
       <ol><li>画面の一番下から、上にゆっくり動かして指を止めます。（ホームボタンがある機種は、ホームボタンを2回押します）</li><li>「レースログアプリ」のカードを、上に弾きます。</li><li>10分ほど待ってから、ホーム画面のアイコンを押して開きます。</li></ol></div>
@@ -490,6 +506,16 @@
 </div>
 
 </main>
+
+<!-- 本文の色ボタン（本文を書いているときだけ、画面の下に出る） -->
+<div class="colorbar" id="colorBar">
+  <div class="cb-hint" id="cbHint">色を付ける文字を、指で選んでから押してください</div>
+  <button type="button" class="cb-r" data-c="赤" tabindex="-1">赤</button>
+  <button type="button" class="cb-b" data-c="青" tabindex="-1">青</button>
+  <button type="button" class="cb-y" data-c="黄" tabindex="-1">黄</button>
+  <button type="button" class="cb-g" data-c="緑" tabindex="-1">緑</button>
+  <button type="button" data-c="" tabindex="-1">消す</button>
+</div>
 
 <!-- ペラのページの設定（名前・順番・コピー・削除） -->
 <div class="pg-dim" id="pgDim"></div>
@@ -564,6 +590,20 @@ function highlight(text, q){
     return safe.replace(re, m => '<mark>' + m + '</mark>');
   }catch(e){ return safe; }
 }
+/* 本文の色文字: 「＜赤＞大事＜/赤＞」のように、前後に目印を入れる（赤・青・黄・緑）。目印は本文の文字として保存する */
+const COLOR_RE_SRC = '＜(赤|青|黄|緑)＞([\\s\\S]*?)＜\\/\\1＞';
+const COLOR_CLS = {'赤':'r','青':'b','黄':'y','緑':'g'};
+function stripColorMarks(t){ return String(t==null?'':t).replace(new RegExp(COLOR_RE_SRC,'g'), '$2'); }
+function richText(text, q){
+  const s = String(text==null?'':text);
+  const re = new RegExp(COLOR_RE_SRC, 'g');
+  let out = '', last = 0, m;
+  while((m = re.exec(s))){
+    out += highlight(s.slice(last, m.index), q) + '<span class="tc-' + COLOR_CLS[m[1]] + '">' + highlight(m[2], q) + '</span>';
+    last = m.index + m[0].length;
+  }
+  return out + highlight(s.slice(last), q);
+}
 function bind(root, sel, evt, fn){ root.querySelectorAll(sel).forEach(n=>n.addEventListener(evt, fn)); }
 const UNSET_VENUE = 'レース場未設定';   // レース場が空のメモをまとめる括りの名前
 function venueMatch(entry, name){
@@ -596,8 +636,8 @@ function renderBodyBlocks(body, q){
   return blocks.map(b=>{
     const text = b.lines.join('\n').replace(/^\n+|\n+$/g,'');
     return `<div class="day-block">
-      ${b.head ? `<div class="day-head">${highlight(b.head,q)}</div>` : ''}
-      ${text.trim() ? `<div class="day-text">${highlight(text,q)}</div>` : ''}
+      ${b.head ? `<div class="day-head">${richText(b.head,q)}</div>` : ''}
+      ${text.trim() ? `<div class="day-text">${richText(text,q)}</div>` : ''}
     </div>`;
   }).join('');
 }
@@ -688,8 +728,9 @@ function getFiltered(){
     if(m && (e.date||'').slice(0,7) !== m) return false;
     if(!q) return true;
     const hay = [e.venue,e.period,e.date,e.engine,e.temp,e.press,e.body]
-      .filter(Boolean).join(' ').toLowerCase();
-    return hay.includes(ql);
+      .filter(Boolean).join(' ');
+    const hayL = stripColorMarks(hay).toLowerCase();
+    return hayL.includes(ql);
   });
 }
 
@@ -820,7 +861,7 @@ function startEditSetup(id){
 }
 /* 本文に出てくる気温・気圧をすべて拾い、節間の最小〜最大にまとめる（例: 21-26℃ / 1005-1011hPa） */
 function weatherRange(text){
-  const t = String(text||'');
+  const t = stripColorMarks(text);
   const collect = (re, lo, hi) => {
     const nums = [];
     for(const m of t.matchAll(re)){
@@ -841,7 +882,7 @@ function weatherRange(text){
 
 /* 本文から基本情報を自動で拾う（API不要のローカル解析） */
 function parseBodyLocally(text){
-  const t = String(text||'');
+  const t = stripColorMarks(text);
   const out = {};
 
   // レース場：24場のいずれかが本文に出てくれば採用
@@ -945,6 +986,79 @@ document.getElementById('setupCancelBtn').addEventListener('click',()=>{ closeSe
 document.getElementById('setupSaveBtn').addEventListener('click', saveSetup);
 document.getElementById('s_body').addEventListener('blur', ()=>{ applyLocalParse(); });
 document.getElementById('s_body').addEventListener('paste', ()=>{ setTimeout(applyLocalParse, 60); });
+
+/* 本文の色ボタン */
+(function(){
+  const ta = document.getElementById('s_body');
+  const bar = document.getElementById('colorBar');
+  const hint = document.getElementById('cbHint');
+  let barTouchedAt = 0, hideTimer = null, hintTimer = null;
+
+  function place(){
+    const vv = window.visualViewport;
+    bar.style.bottom = vv ? Math.max(0, window.innerHeight - (vv.height + vv.offsetTop)) + 'px' : '0px';
+  }
+  function show(){ clearTimeout(hideTimer); bar.classList.add('show'); place(); }
+  function hide(){
+    hideTimer = setTimeout(()=>{
+      if(document.activeElement === ta || Date.now() - barTouchedAt < 700) return;
+      bar.classList.remove('show');
+    }, 250);
+  }
+  ta.addEventListener('focus', show);
+  ta.addEventListener('blur', hide);
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize', ()=>{ if(bar.classList.contains('show')) place(); });
+    window.visualViewport.addEventListener('scroll', ()=>{ if(bar.classList.contains('show')) place(); });
+  }
+  function note(){
+    hint.style.display = 'block';
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(()=>{ hint.style.display = 'none'; }, 2200);
+  }
+  /* 選んだ範囲にかかっている色の目印を外す（範囲の位置は、ずれないよう直す） */
+  function stripPairs(v, s, e){
+    const re = new RegExp(COLOR_RE_SRC, 'g');
+    const pairs = [];
+    let m;
+    while((m = re.exec(v))){
+      const ms = m.index, me = ms + m[0].length;
+      const hit = s === e ? (ms <= s && s <= me) : (ms < e && me > s);
+      if(hit) pairs.push([ms, me, m[2]]);
+    }
+    for(let i = pairs.length - 1; i >= 0; i--){
+      const ms = pairs[i][0], me = pairs[i][1], inner = pairs[i][2];
+      v = v.slice(0, ms) + inner + v.slice(me);
+      const adj = p => p <= ms ? p : (p >= me ? p - 7 : ms + Math.max(0, Math.min(inner.length, p - ms - 3)));
+      s = adj(s); e = adj(e);
+    }
+    return { v: v, s: s, e: e };
+  }
+  function apply(color){
+    let s = ta.selectionStart, e = ta.selectionEnd;
+    if(s === e && color){ note(); return; }
+    const r = stripPairs(ta.value, s, e);
+    let v = r.v; s = r.s; e = r.e;
+    if(color){
+      const open = '＜' + color + '＞', close = '＜/' + color + '＞';
+      const sel = v.slice(s, e).split('\n').map(l => l.trim() === '' ? l : open + l + close).join('\n');
+      v = v.slice(0, s) + sel + v.slice(e);
+      e = s + sel.length;
+    }
+    ta.value = v;
+    try{ ta.focus({ preventScroll: true }); }catch(err){ ta.focus(); }
+    ta.setSelectionRange(s, e);
+    applyLocalParse();
+  }
+  bar.addEventListener('mousedown', ev=>{ barTouchedAt = Date.now(); ev.preventDefault(); });
+  bar.addEventListener('touchstart', ()=>{ barTouchedAt = Date.now(); }, { passive: true });
+  bar.addEventListener('click', ev=>{
+    const b = ev.target.closest('button[data-c]');
+    if(!b) return;
+    barTouchedAt = Date.now();
+    apply(b.getAttribute('data-c'));
+  });
+})();
 
 /* ================= PROP CHART（ペラ表） ================= */
 /* x: -1=捻 〜 +1=広 / y: -1=低 〜 +1=高。画面上は 200x200 の座標で描く */
