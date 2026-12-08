@@ -1007,6 +1007,27 @@ document.getElementById('s_body').addEventListener('paste', ()=>{ setTimeout(app
   }
   ta.addEventListener('focus', show);
   ta.addEventListener('blur', hide);
+
+  /* 文字を選んだまま改行を押したとき: 選んだ文字は消さずに、その行の終わりで改行して、次の行から書けるようにする */
+  function newLineAfterSelection(ev){
+    const s = ta.selectionStart, e = ta.selectionEnd;
+    if(s === e) return false;
+    ev.preventDefault();
+    const v = ta.value;
+    let p = v.indexOf('\n', e);
+    if(p < 0) p = v.length;
+    ta.setRangeText('\n', p, p, 'end');
+    return true;
+  }
+  ta.addEventListener('keydown', ev=>{
+    if(ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229) return;
+    newLineAfterSelection(ev);
+  });
+  ta.addEventListener('beforeinput', ev=>{
+    if(ev.isComposing) return;
+    if(ev.inputType !== 'insertLineBreak' && ev.inputType !== 'insertParagraph') return;
+    newLineAfterSelection(ev);
+  });
   if(window.visualViewport){
     window.visualViewport.addEventListener('resize', ()=>{ if(bar.classList.contains('show')) place(); });
     window.visualViewport.addEventListener('scroll', ()=>{ if(bar.classList.contains('show')) place(); });
