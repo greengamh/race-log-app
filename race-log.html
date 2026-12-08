@@ -993,6 +993,12 @@ document.getElementById('s_body').addEventListener('paste', ()=>{ setTimeout(app
   const bar = document.getElementById('colorBar');
   const hint = document.getElementById('cbHint');
   let barTouchedAt = 0, hideTimer = null, hintTimer = null;
+  let composing = false;   // 日本語の入力の途中（変換が確定していない）かどうか
+  ta.addEventListener('compositionstart', ()=>{ composing = true; });
+  ta.addEventListener('compositionend', ()=>{ composing = false; });
+  ta.addEventListener('blur', ()=>{ composing = false; });
+  const HINT_NOSEL = '色を付ける文字を、指で選んでから押してください';
+  const HINT_COMPOSING = '入力の途中は、色を付けられません。';
 
   function place(){
     const vv = window.visualViewport;
@@ -1032,7 +1038,8 @@ document.getElementById('s_body').addEventListener('paste', ()=>{ setTimeout(app
     window.visualViewport.addEventListener('resize', ()=>{ if(bar.classList.contains('show')) place(); });
     window.visualViewport.addEventListener('scroll', ()=>{ if(bar.classList.contains('show')) place(); });
   }
-  function note(){
+  function note(msg){
+    hint.textContent = msg;
     hint.style.display = 'block';
     clearTimeout(hintTimer);
     hintTimer = setTimeout(()=>{ hint.style.display = 'none'; }, 2200);
@@ -1057,7 +1064,8 @@ document.getElementById('s_body').addEventListener('paste', ()=>{ setTimeout(app
   }
   function apply(color){
     let s = ta.selectionStart, e = ta.selectionEnd;
-    if(s === e && color){ note(); return; }
+    if(composing){ note(HINT_COMPOSING); return; }
+    if(s === e && color){ note(HINT_NOSEL); return; }
     const r = stripPairs(ta.value, s, e);
     let v = r.v; s = r.s; e = r.e;
     if(color){
